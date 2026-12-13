@@ -1,0 +1,11 @@
+{
+  "_comment": "Managed deployment. Use absolute paths. --enforce-exit-code makes a block stop the hook (exit 2); --signing-key pins the trusted policy signer; --repository binds the cache to an expected repository. Drain the queue from a timer with 'aiguard forward', not from the hook.",
+  "hooks": {
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "aiguard hook --managed-policy /etc/aiguard/policy.signed.json --signing-key /etc/aiguard/pinned-keys.txt --repository hospital-a-app --max-policy-age 86400 --audit /var/log/aiguard/audit.jsonl --queue /var/lib/aiguard/queue.jsonl --enforce-exit-code" }] }
+    ],
+    "PreToolUse": [
+      { "matcher": "Read|Write|Edit|Bash|mcp__.*", "hooks": [{ "type": "command", "command": "aiguard hook --managed-policy /etc/aiguard/policy.signed.json --signing-key /etc/aiguard/pinned-keys.txt --repository hospital-a-app --max-policy-age 86400 --audit /var/log/aiguard/audit.jsonl --queue /var/lib/aiguard/queue.jsonl --enforce-exit-code" }] }
+    ]
+  }
+}

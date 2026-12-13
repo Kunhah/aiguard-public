@@ -1,0 +1,35 @@
+# Caddy reverse proxy for the aiguard control plane.
+# Caddy obtains and renews certificates automatically.
+#
+# Pair with a compose override that removes the control-plane `ports:` entry so the
+# service is reachable only through this proxy.
+
+control.internal.example {
+	encode gzip
+
+	# The service rate-limits per credential; this bounds connection-level floods
+	# before a request ever reaches it. Requires the caddy-ratelimit plugin.
+	# rate_limit {
+	# 	zone aiguard {
+	# 		key {remote_host}
+	# 		events 600
+	# 		window 1m
+	# 	}
+	# }
+
+	# Bound request bodies at the edge as well as in the service.
+	request_body {
+		max_size 512KB
+	}
+
+	reverse_proxy control-plane:8088 {
+		header_up X-Forwarded-For {remote_host}
+		# Pass through the correlation id so proxy and service logs can be joined.
+		header_down X-Request-Id {http.reverse_proxy.header.X-Request-Id}
+	}
+
+	log {
+		output file /var/log/caddy/aiguard.log
+		format json
+	}
+}

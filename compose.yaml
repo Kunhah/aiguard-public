@@ -1,0 +1,36 @@
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: aiguard
+      POSTGRES_USER: aiguard
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U aiguard -d aiguard"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks: [internal]
+
+  control-plane:
+    build: ./control-plane
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgres://aiguard:${POSTGRES_PASSWORD}@postgres:5432/aiguard
+      AIGUARD_BOOTSTRAP_TOKEN: ${AIGUARD_BOOTSTRAP_TOKEN:?set a long random bootstrap token in .env}
+      AIGUARD_SIGNING_KEY: ${AIGUARD_SIGNING_KEY:?set a base64 32-byte Ed25519 secret in .env}
+      RUST_LOG: info
+    ports:
+      - "127.0.0.1:8088:8088"
+    networks: [internal]
+
+volumes:
+  postgres-data:
+
+networks:
+  internal:
+    driver: bridge

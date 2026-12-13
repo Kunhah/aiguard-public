@@ -1,0 +1,34 @@
+# Example override showing the shape of a non-local deployment.
+#
+#   docker compose -f compose.yaml -f deploy/compose.production-example.yaml up -d
+#
+# This is illustrative, not a supported production artifact. Read deploy/README.md.
+services:
+  control-plane:
+    # No published port: the service is reachable only through the proxy.
+    ports: !override []
+    environment:
+      # Prefer a secrets-manager-projected file over an environment variable.
+      AIGUARD_SIGNING_KEY_FILE: /run/secrets/aiguard_signing_key
+      AIGUARD_SIGNING_KEY: ""
+      AIGUARD_RATE_LIMIT_PER_MINUTE: "120"
+      AIGUARD_POLICY_TTL_SECS: "86400"
+    secrets:
+      - aiguard_signing_key
+
+  proxy:
+    image: caddy:2-alpine
+    depends_on: [control-plane]
+    ports:
+      - "443:443"
+    volumes:
+      - ./deploy/caddy.example:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+    networks: [internal]
+
+secrets:
+  aiguard_signing_key:
+    file: ./.secrets/aiguard_signing_key
+
+volumes:
+  caddy-data:

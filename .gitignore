@@ -1,0 +1,16 @@
+# Local secrets and state
+.env
+.secrets/
+deploy/.secrets/
+.aiguard/
+.claude/state/
+.claude/settings.local.json
+
+# Build output
+target/
+control-plane/target/
+
+# The fixture .env files are fictional demo data and must be tracked: the demo relies
+# on them existing so a read is refused as `protected_path` rather than failing to
+# resolve. They contain no real credentials.
+!fixtures/**/.env

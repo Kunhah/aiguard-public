@@ -1,0 +1,38 @@
+# nginx reverse proxy for the aiguard control plane.
+# Certificates are assumed to be managed out of band (certbot, cert-manager, …).
+
+limit_req_zone $binary_remote_addr zone=aiguard:10m rate=10r/s;
+
+server {
+    listen 443 ssl;
+    http2 on;
+    server_name control.internal.example;
+
+    ssl_certificate     /etc/ssl/certs/aiguard.crt;
+    ssl_certificate_key /etc/ssl/private/aiguard.key;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+
+    # The service caps bodies at 512 KiB; refuse oversized requests at the edge too.
+    client_max_body_size 512k;
+
+    location / {
+        # Connection-level limiting. The service additionally limits per credential.
+        limit_req zone=aiguard burst=40 nodelay;
+
+        proxy_pass http://control-plane:8088;
+        proxy_set_header Host              $host;
+        proxy_set_header X-Real-IP         $remote_addr;
+        proxy_set_header X-Forwarded-For   $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        # Preserve the correlation id so proxy and service logs can be joined.
+        proxy_pass_header X-Request-Id;
+    }
+}
+
+# Redirect plaintext; agents refuse to send bearer tokens over plaintext to a
+# non-loopback host anyway, but do not rely on the client for this.
+server {
+    listen 80;
+    server_name control.internal.example;
+    return 308 https://$host$request_uri;
+}

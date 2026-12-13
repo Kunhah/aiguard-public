@@ -1,0 +1,21 @@
+version: 1
+client: bank-b
+classification: restricted
+approved_ai: [claude-code]
+repository:
+  id: bank-b-app
+  root: ../fixtures/bank-b
+protected_paths: [".env*", "**/*.pem", "data/**", "backups/**"]
+detectors: [api_key, private_key, database_url, cpf, cnpj, credit_card]
+cross_client_identifiers: [hospital-a, "Hospital A"]
+git:
+  # Hosts permitted in an inline remote URL. Empty (or absent) blocks every inline URL.
+  allowed_remote_hosts: [github.com]
+  # Adding a remote or submodule creates an exfiltration path no path check would see.
+  allow_new_remotes: false
+agent_permissions:
+  filesystem: repository-only
+  production_commands: require-approval
+  destructive_commands: block
+logging:
+  store_prompt_content: false

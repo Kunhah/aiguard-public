@@ -1,0 +1,5 @@
+{
+  "client": "hospital-a",
+  "repository_id": "hospital-a-app",
+  "policy_yaml": "version: 1\nclient: hospital-a\nclassification: restricted\napproved_ai: [claude-code]\nrepository:\n  id: hospital-a-app\n  root: ..\nprotected_paths: [\".env*\", \"**/*.pem\", \"data/**\", \"backups/**\"]\ndetectors: [api_key, private_key, database_url, cpf, cnpj, credit_card]\ncross_client_identifiers: [bank-b, \"Bank B\"]\ngit:\n  allowed_remote_hosts: [github.com]\n  allow_new_remotes: false\nagent_permissions:\n  filesystem: repository-only\n  production_commands: require-approval\n  destructive_commands: block\nlogging:\n  store_prompt_content: false\n"
+}
