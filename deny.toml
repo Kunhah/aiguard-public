@@ -1,5 +1,3 @@
 [advisories]
 ignore = [
-  # Temporary, until the YAML parser is replaced.
-  { id = "RUSTSEC-2024-0449", reason = "unsafe-libyaml is unmaintained with no upgrade; replacement planned" },
 ]

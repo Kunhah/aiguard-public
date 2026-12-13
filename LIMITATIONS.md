@@ -81,9 +81,8 @@ An enforced control blocks the action: the hook exits non-zero with
   brute-force guessing, but it is per-instance state: several replicas each enforce
   their own budget. Connection-level and address-level limiting belong in the reverse
   proxy — see `deploy/`.
-- **The YAML parser is unmaintained.** Policy parsing depends on `unsafe-libyaml`
-  (RUSTSEC-2024-0449). `deny.toml` holds a temporary exception until the parser
-  is replaced.
+- **The YAML parser is unmaintained.** Policy parsing depends on `serde_yaml` and
+  `unsafe-libyaml`, which no longer receive updates.
 - **Compose is not a production deployment.** See `CONTROL_PLANE.md` and `deploy/`.
 
 ## Still missing for an enterprise product
