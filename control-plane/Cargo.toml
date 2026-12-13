@@ -7,7 +7,7 @@ publish = false
 [dependencies]
 axum = "0.8"
 base64 = "0.22"
-ed25519-dalek = { version = "2.1", features = ["rand_core"] }
+ed25519-dalek = { version = "3.0", features = ["rand_core"] }
 hex = "0.4"
 rand = "0.9"
 serde = { version = "1", features = ["derive"] }
